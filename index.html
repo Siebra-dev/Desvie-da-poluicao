@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desvie da Poluição - Edição Infinita</title>
+    <!-- TailwindCSS CDN para estilos utilitários -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte personalizada para títulos e textos -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500&display=swap');
+
+        /* Fonte principal para o corpo do site */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Fonte especial para títulos e chamadas */
+        h1,
+        h2,
+        .font-heading {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Fundo gradiente de toda a interface */
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            transition: background 1s ease;
+        }
+
+        /* Área do jogo com efeitos visuais e limites */
+        .game-board {
+            background: linear-gradient(180deg, #87ceeb 0%, #e0f6ff 100%);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 2 / 3;
+            max-height: 85vh;
+            transition: background 1s ease;
+        }
+
+        @media (max-width: 480px) {
+            .game-board {
+                border-radius: 10px;
+            }
+        }
+
+        /* Efeito de vidro para cartões e painéis */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+        }
+
+        /* Animação de flutuação para ícones de destaque */
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Efeito de botão luminoso */
+        .btn-glow {
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-glow:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 40px rgba(34, 197, 94, 0.8);
+        }
+
+        /* Cartão estatístico para painel */
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 8px 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 480px) {
+            .stat-card {
+                padding: 6px 12px;
+                border-radius: 10px;
+            }
+        }
+
+        /* Estilo da pontuação destacada */
+        .score-display {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 24px;
+        }
+
+        @media (max-width: 480px) {
+            .score-display {
+                font-size: 20px;
+            }
+        }
+
+        /* Animação de shake para impacto no jogador */
+        .shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        /* Utilitário para esconder telas/modal */
+        .hidden-screen {
+            display: none !important;
+        }
+
+        /* Padrão para exibir modais/telas sobrepostas */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Conteúdo central de cada modal/tela */
+        .modal-content {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.9), rgba(50, 50, 100, 0.8));
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            margin: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .modal-content {
+                padding: 30px 20px;
+                max-width: 90%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal-content {
+                padding: 20px 15px;
+                border-radius: 15px;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particleFade 1s ease-out forwards;
+        }
+
+        @keyframes particleFade {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(0);
+            }
+        }
+
+        .trail {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: trailFade 0.5s ease-out forwards;
+        }
+
+        @keyframes trailFade {
+            0% {
+                opacity: 0.6;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+        }
+
+        .rotate {
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Popup para conquistas desbloqueadas */
+        .achievement-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(251, 191, 36, 0.4);
+            z-index: 100;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Tabela de classificação */
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .leaderboard-table th {
+            color: #fbbf24;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .leaderboard-table td {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .leaderboard-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .leaderboard-table .rank {
+            font-weight: bold;
+            text-align: center;
+            width: 50px;
+        }
+
+        .leaderboard-table .score {
+            font-weight: bold;
+            color: #34d399;
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body class="gradient-bg m-0 p-0 min-h-screen overflow-hidden">
+    <!--   TELA DE MENU PRINCIPAL   -->
+    <!-- Modal inicial onde o jogador escolhe o que acessar -->
+    <div id="mainMenu" class="modal-overlay">
+        <div class="modal-content">
+            <div class="text-6xl mb-4 float-animation">🌍</div>
+            <h2 class="text-5xl font-heading font-bold text-white mb-4">Desvie da Poluição</h2>
+            <p class="text-white/70 text-sm mb-6">Edição Infinita</p>
+            <div class="space-y-3">
+                <!-- Botões de navegação -->
+                <button id="playBtn"
+                    class="btn-glow bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 text-white font-heading font-bold py-4 px-12 rounded-xl text-lg cursor-pointer transition w-full">
+                    🚀 Iniciar Jogo
+                </button>
+                <button id="leaderboardBtn"
+                    class="btn-glow bg-gradient-to-r from-yellow-400 to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-white font-heading font-bold py-4 px-12 rounded-xl text-lg cursor-pointer transition w-full">
+                    🏆 Tabela de Classificação
+                </button>
+                <button id="tutorialBtn"
+                    class="btn-glow bg-gradient-to-r from-purple-400 to-purple-600 hover:from-purple-500 hover:to-purple-700 text-white font-heading font-bold py-3 px-10 rounded-xl text-base cursor-pointer transition w-full">
+                    📚 Tutorial
+                </button>
+                <button id="achievementsBtn"
+                    class="btn-glow bg-gradient-to-r from-gray-400 to-gray-600 hover:from-gray-500 hover:to-gray-700 text-white font-heading font-bold py-3 px-10 rounded-xl text-base cursor-pointer transition w-full">
+                    🏅 Conquistas
+                </button>
+            </div>
+        </div>
+    </div>
+    <!--   TELA DE TUTORIAL   -->
+    <!-- Modal com instruções de jogo -->
+    <div id="tutorialScreen" class="modal-overlay hidden-screen">
+        <div class="modal-content">
+            <div class="text-5xl mb-4">📚</div>
+            <h2 class="text-3xl font-heading font-bold text-white mb-6">Como Jogar</h2>
+            <div class="text-left space-y-4 text-white/90 text-sm">
+                <!-- Bloco de controles do jogo -->
+                <div class="glass-effect p-4 rounded-lg">
+                    <p class="font-bold text-green-400 mb-2">🎮 Controles:</p>
+                    <p>Use <span class="text-yellow-400 font-bold">WASD</span> ou <span
+                            class="text-yellow-400 font-bold">Setas</span> para mover</p>
+                    <p>Pressione <span class="text-yellow-400 font-bold">ESC</span> para pausar</p>
+                </div>
+                <!-- Bloco de obstáculos -->
+                <div class="glass-effect p-4 rounded-lg">
+                    <p class="font-bold text-red-400 mb-2">🚫 Obstáculos (Evite!):</p>
+                    <p>🛍️ Sacolas • 💨 CO₂ • 🛢️ Óleo • 📱 E-lixo • 🗑️ Lixo</p>
+                </div>
+                <!-- Bloco de power-ups -->
+                <div class="glass-effect p-4 rounded-lg">
+                    <p class="font-bold text-green-400 mb-2">⭐ Power-ups (Colete!):</p>
+                    <p>🛡️ Escudo (3s) • ⏰ Câmera Lenta • ♻️ Reciclagem (+10 pts)</p>
+                </div>
+                <!-- Bloco de dicas de sobrevivência -->
+                <div class="glass-effect p-4 rounded-lg">
+                    <p class="font-bold text-yellow-400 mb-2">💡 Dicas:</p>
+                    <p>• Você tem 3 vidas ❤️</p>
+                    <p>• A dificuldade aumenta com o tempo</p>
+                    <p>• Sobreviva o máximo que puder!</p>
+                </div>
+            </div>
+            <button id="closeTutorialBtn"
+                class="btn-glow bg-gradient-to-r from-green-400 to-green-600 text-white font-heading font-bold py-3 px-10 rounded-xl text-base cursor-pointer transition mt-6">
+                Entendi!
+            </button>
+        </div>
+    </div>
+    <!--   TELA DE CONQUISTAS   -->
+    <!-- Modal de conquistas desbloqueadas pelo jogador -->
+    <div id="achievementsScreen" class="modal-overlay hidden-screen">
+        <div class="modal-content">
+            <div class="text-5xl mb-4">🏅</div>
+            <h2 class="text-3xl font-heading font-bold text-white mb-6">Conquistas</h2>
+            <!-- Lista de conquistas (renderizada pelo JS) -->
+            <div id="achievementsList" class="space-y-3 text-left max-h-96 overflow-y-auto"></div>
+            <button id="closeAchievementsBtn"
+                class="btn-glow bg-gradient-to-r from-green-400 to-green-600 text-white font-heading font-bold py-3 px-10 rounded-xl text-base cursor-pointer transition mt-6">
+                Voltar
+            </button>
+        </div>
+    </div>
+    <!--   TELA DE TABELA DE CLASSIFICAÇÃO   -->
+    <!-- Modal com ranking dos melhores jogadores -->
+    <div id="leaderboardScreen" class="modal-overlay hidden-screen">
+        <div class="modal-content">
+            <div class="text-5xl mb-4">🏆</div>
+            <h2 class="text-3xl font-heading font-bold text-white mb-6">Tabela de Classificação</h2>
+            <div id="leaderboardContainer"></div>
+            <button id="closeLeaderboardBtn"
+                class="btn-glow bg-gradient-to-r from-green-400 to-green-600 text-white font-heading font-bold py-3 px-10 rounded-xl text-base cursor-pointer transition mt-6">
+                Voltar
+            </button>
+        </div>
+    </div>
+    <!--   TELA DE PAUSA   -->
+    <!-- Modal que aparece quando o jogador pausa o jogo -->
+    <div id="pauseScreen" class="modal-overlay hidden-screen">
+        <div class="modal-content">
+            <div class="text-5xl mb-4">⏸️</div>
+            <h2 class="text-3xl font-heading font-bold text-white mb-6">Jogo Pausado</h2>
+            <div class="space-y-3">
+                <button id="resumeBtn"
+                    class="btn-glow bg-gradient-to-r from-green-400 to-green-600 text-white font-heading font-bold py-4 px-12 rounded-xl text-lg cursor-pointer transition w-full">
+                    ▶️ Continuar
+                </button>
+                <button id="mainMenuBtn"
+                    class="btn-glow bg-gradient-to-r from-red-400 to-red-600 text-white font-heading font-bold py-4 px-12 rounded-xl text-lg cursor-pointer transition w-full">
+                    🏠 Menu Principal
+                </button>
+            </div>
+        </div>
+    </div>
+    <!--   TELA DE GAME OVER   -->
+    <!-- Modal para mostrar estatísticas ao perder todas as vidas -->
+    <div id="gameOverScreen" class="modal-overlay hidden-screen">
+        <div class="modal-content">
+            <div class="text-6xl mb-4">💔</div>
+            <h2 class="text-4xl font-heading font-bold text-red-400 mb-6">Game Over!</h2>
+            <!-- Painel de estatísticas finais -->
+            <div class="bg-white/10 backdrop-filter rounded-xl p-6 mb-4 border border-white/20">
+                <p class="text-white/70 text-sm mb-2">Pontuação Final</p>
+                <p class="score-display text-green-400 text-5xl mb-4" id="finalScore">0</p>
+                <div class="text-left text-white/80 text-sm space-y-1">
+                    <p>🎯 Obstáculos evitados: <span id="finalDodged" class="text-yellow-400 font-bold">0</span></p>
+                    <p>♻️ Power-ups coletados: <span id="finalPowerups" class="text-green-400 font-bold">0</span></p>
+                    <p>⏱️ Tempo sobrevivido: <span id="finalTime" class="text-blue-400 font-bold">0s</span></p>
+                </div>
+            </div>
+            <!-- Dica ambiental exibida no fim do jogo -->
+            <div class="bg-blue-900/30 backdrop-filter rounded-xl p-4 mb-6 border border-blue-500/30">
+                <p class="text-blue-400 font-bold text-sm mb-2">💡 Dica de Sustentabilidade:</p>
+                <p class="text-white/90 text-sm" id="tipText"></p>
+            </div>
+            <div class="space-y-3">
+                <button id="restartBtn"
+                    class="btn-glow bg-gradient-to-r from-green-400 to-green-600 text-white font-heading font-bold py-4 px-12 rounded-xl text-lg cursor-pointer transition w-full">
+                    🔄 Jogar Novamente
+                </button>
+                <button id="menuBtn"
+                    class="btn-glow bg-gradient-to-r from-gray-400 to-gray-600 text-white font-heading font-bold py-3 px-10 rounded-xl text-base cursor-pointer transition w-full">
+                    🏠 Menu Principal
+                </button>
+            </div>
+        </div>
+    </div>
+    <!--   CONTAINER PRINCIPAL DO JOGO   -->
+    <!-- Área principal visível durante o jogo -->
+    <div id="gameContainer" class="hidden-screen w-full h-screen flex items-center justify-center p-2 md:p-4">
+        <div class="container mx-auto max-w-7xl">
+            <div class="flex flex-col lg:flex-row gap-4 lg:gap-8 items-center justify-center">
+                <!-- Coluna do jogo e estatísticas do jogador -->
+                <div class="w-full lg:w-auto flex flex-col items-center">
+                    <!-- Painel de estatísticas rápidas no topo -->
+                    <div class="mb-3 md:mb-4 space-y-2 md:space-y-3 w-full max-w-[500px]">
+                        <div class="flex justify-between gap-2 md:gap-3">
+                            <div class="stat-card flex-1">
+                                <div class="text-gray-600 text-xs font-semibold mb-1">PONTOS</div>
+                                <div class="score-display text-green-600" id="score">0</div>
+                            </div>
+                            <div class="stat-card flex-1">
+                                <div class="text-gray-600 text-xs font-semibold mb-1">TEMPO</div>
+                                <div class="score-display text-blue-600"><span id="time">0</span>s</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 md:gap-3">
+                            <div class="stat-card flex-1">
+                                <div class="text-gray-600 text-xs font-semibold mb-1 text-center">VIDAS</div>
+                                <div class="flex items-center justify-center gap-1 md:gap-2" id="livesContainer"></div>
+                            </div>
+                            <div class="stat-card flex-1">
+                                <div class="text-gray-600 text-xs font-semibold mb-1 text-center">POWER-UPS</div>
+                                <div id="activePowerups"
+                                    class="flex gap-1 md:gap-2 justify-center min-h-[28px] md:min-h-[32px] items-center">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Área de jogo central, onde está o tabuleiro -->
+                    <div class="game-board mx-auto shadow-2xl relative overflow-hidden">
+                        <!-- Efeitos visuais de fundo inseridos via JS -->
+                        <div id="bgEffects" class="absolute inset-0 pointer-events-none"></div>
+                        <!-- Efeitos de trilha do movimento do jogador -->
+                        <div id="trails" class="absolute inset-0 pointer-events-none"></div>
+                        <!-- Obstáculos dinâmicos do jogo (spawn JS) -->
+                        <div id="obstacles" class="absolute inset-0"></div>
+                        <!-- Power-ups dinâmicos do jogo (spawn JS) -->
+                        <div id="powerups" class="absolute inset-0"></div>
+                        <!-- Elemento visual do jogador (movimentado via JS) -->
+                        <div id="player"
+                            class="absolute rounded-full flex items-center justify-center text-2xl md:text-3xl transition-none pulse"
+                            style="width: 30px; height: 30px; background: linear-gradient(135deg, #fbbf24, #f59e0b); box-shadow: 0 0 30px rgba(251, 191, 36, 0.8); border: 2px solid rgba(255, 255, 255, 0.5); z-index: 10;">
+                            💚
+                        </div>
+                    </div>
+                </div>
+                <!-- Painel informacional lateral com estatísticas do jogador e instruções -->
+                <div class="w-full lg:w-80 space-y-3 md:space-y-4">
+                    <div class="glass-effect p-4 md:p-6 text-white">
+                        <h3 class="font-heading font-bold text-base md:text-lg mb-2 md:mb-3">📊 Estatísticas</h3>
+                        <div class="space-y-2 text-sm text-white/80">
+                            <div class="flex justify-between">
+                                <span>Obstáculos evitados:</span>
+                                <span class="text-yellow-400 font-bold" id="dodgedCount">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Power-ups coletados:</span>
+                                <span class="text-green-400 font-bold" id="powerupCount">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Melhor pontuação:</span>
+                                <span class="text-purple-400 font-bold" id="highScore">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-effect p-4 md:p-6 text-white">
+                        <h3 class="font-heading font-bold text-base md:text-lg mb-2 md:mb-3">🎮 Controles</h3>
+                        <div class="space-y-2 text-sm">
+                            <div
+                                class="font-mono bg-black/30 p-2 rounded text-center text-green-400 text-xs md:text-sm">
+                                ↑ W</div>
+                            <div class="flex gap-2 justify-center">
+                                <div
+                                    class="font-mono bg-black/30 p-2 rounded text-center text-green-400 w-10 md:w-12 text-xs md:text-sm">
+                                    ← A</div>
+                                <div
+                                    class="font-mono bg-black/30 p-2 rounded text-center text-green-400 w-10 md:w-12 text-xs md:text-sm">
+                                    ↓ S</div>
+                                <div
+                                    class="font-mono bg-black/30 p-2 rounded text-center text-green-400 w-10 md:w-12 text-xs md:text-sm">
+                                    → D</div>
+                            </div>
+                            <div
+                                class="font-mono bg-black/30 p-2 rounded text-center text-yellow-400 mt-2 text-xs md:text-sm">
+                                ESC - Pausar</div>
+                        </div>
+                    </div>
+                    <div class="glass-effect p-4 md:p-6 text-white">
+                        <h3 class="font-heading font-bold text-base md:text-lg mb-2 md:mb-3">🎯 Objetivo</h3>
+                        <p class="text-xs md:text-sm text-white/80">Sobreviva o máximo que puder!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Link do código JS funcional -->
+    <script src="script.js"></script>
+</body>
+
+</html>
